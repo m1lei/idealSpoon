@@ -1,0 +1,42 @@
+package main
+
+import (
+	"amazon/internal/config"
+	"amazon/internal/http/handles/auth"
+	"amazon/internal/http/middleware"
+	storage2 "amazon/internal/storage"
+	"log/slog"
+	"os"
+
+	"github.com/gin-gonic/gin"
+)
+
+func main() {
+
+	cfg := config.MustLoad()
+
+	log := setupLogger()
+
+	storage, err := storage2.New(cfg.StoragePath)
+	if err != nil {
+		log.Error("Falid db", err)
+		os.Exit(1)
+	}
+
+	r := gin.Default()
+
+	r.POST("/register", auth.Register(log, storage))
+	r.POST("/login", auth.Login(log, storage))
+	r.POST("/test", middleware.AuthMiddleware(log))
+	api := r.Group("/", middleware.AuthMiddleware(log))
+	api.POST("/basket")
+	r.Run()
+}
+
+func setupLogger() *slog.Logger {
+	var log *slog.Logger
+	log = slog.New(
+		slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelDebug}),
+	)
+	return log
+}

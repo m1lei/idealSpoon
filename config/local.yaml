@@ -1,0 +1,5 @@
+env: "local"
+storage_path: "./storage/storage.db"
+tokenSecret: "Hello"
+http_server:
+  address: "localhost:8081"
