@@ -3,6 +3,7 @@ package main
 import (
 	"amazon/internal/config"
 	"amazon/internal/http/handles/auth"
+	"amazon/internal/http/handles/me"
 	"amazon/internal/http/middleware"
 	storage2 "amazon/internal/storage"
 	"log/slog"
@@ -27,9 +28,10 @@ func main() {
 
 	r.POST("/register", auth.Register(log, storage))
 	r.POST("/login", auth.Login(log, storage))
-	r.POST("/test", middleware.AuthMiddleware(log))
+
 	api := r.Group("/", middleware.AuthMiddleware(log))
-	api.POST("/basket")
+	api.GET("/me", me.MeHandler(log, storage))
+
 	r.Run()
 }
 

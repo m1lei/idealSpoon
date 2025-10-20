@@ -2,6 +2,7 @@ package storage
 
 import (
 	"database/sql"
+	"time"
 
 	_ "github.com/mattn/go-sqlite3" //init sql driver
 )
@@ -68,4 +69,18 @@ func (s *Storage) FindUser(email string) (int64, string, error) {
 	}
 
 	return userID, hash, nil
+}
+
+func (s *Storage) FindUserById(id int64) (string, string, error) {
+	stmt, err := s.db.Prepare("SELECT email, created_at FROM users WHERE id = ?")
+	if err != nil {
+		return "", "", err
+	}
+	var email string
+	var createdAt time.Time
+	err = stmt.QueryRow(id).Scan(&email, &createdAt)
+	if err != nil {
+		return "", "", err
+	}
+	return email, createdAt.Format(time.RFC3339), nil
 }

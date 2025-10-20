@@ -23,7 +23,6 @@ func AuthMiddleware(log *slog.Logger) gin.HandlerFunc {
 			c.AbortWithStatusJSON(http.StatusUnauthorized, ErrResp{Status: err.Error(), Error: "invalid token"})
 			return
 		}
-		log.Info("AuthMiddleware, id", id, "role", rol, "АВТО", c.GetHeader("Authorization"))
 		c.Set("id", id)
 		c.Set("role", rol)
 		c.Next()
