@@ -31,7 +31,7 @@ func main() {
 
 	api := r.Group("/", middleware.AuthMiddleware(log))
 	api.GET("/me", me.MeHandler(log, storage))
-
+	api.GET("/admin", middleware.RequireRole("admin"))
 	r.Run()
 }
 
