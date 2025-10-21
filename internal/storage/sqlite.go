@@ -2,6 +2,7 @@ package storage
 
 import (
 	"database/sql"
+	"os"
 	"time"
 
 	_ "github.com/mattn/go-sqlite3" //init sql driver
@@ -11,32 +12,20 @@ type Storage struct {
 	db *sql.DB
 }
 
-const (
-	schemy = `CREATE TABLE IF NOT EXISTS users (
-id INTEGER PRIMARY KEY AUTOINCREMENT,
-email TEXT NOT NULL UNIQUE,
-password_hash TEXT NOT NULL,
-role TEXT NOT NULL DEFAULT 'user',
-created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-);`
-)
-
 func New(storagePath string) (*Storage, error) {
 	db, err := sql.Open("sqlite3", storagePath)
 	if err != nil {
 		return nil, err
 	}
-	stmt, err := db.Prepare(schemy)
-	if err != nil {
-		return nil, err
-	}
-	_, err = stmt.Exec()
+	content, _ := os.ReadFile("migration/002_product.sql")
+	_, err = db.Exec(string(content))
 	if err != nil {
 		return nil, err
 	}
 	return &Storage{db: db}, nil
 }
 
+// models users
 func (s *Storage) SaveUser(email string, password string) (int64, error) {
 	stmt, err := s.db.Prepare("INSERT INTO users(email, password_hash) VALUES(?, ?)")
 	if err != nil {
