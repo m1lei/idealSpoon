@@ -13,13 +13,33 @@ type Response struct {
 	Products []domain.ProductDb `json:"products,omitempty"`
 	Error    string             `json:"error,omitempty"`
 }
+type ProductQuery struct {
+	Name     string `form:"name"`
+	MinPrice int64  `form:"min_price"`
+	MaxPrice int64  `form:"max_price"`
+}
 
 func GetProducts(log *slog.Logger, prod domain.ProdInter) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		products, err := prod.GetProductsAll()
+		var filter ProductQuery
+
+		if err := c.ShouldBindQuery(&filter); err != nil {
+			c.JSON(http.StatusBadRequest, Response{Status: "error", Error: err.Error()})
+			return
+		}
+
+		products, err := prod.GetProductsAll(c, domain.ProductQuery{
+			Name:     filter.Name,
+			MinPrice: filter.MinPrice,
+			MaxPrice: filter.MaxPrice,
+		})
 		if err != nil {
 			log.Error(err.Error())
 			c.JSON(http.StatusInternalServerError, Response{Status: "error", Error: "Error fetching products"})
+			return
+		}
+		if products == nil {
+			c.JSON(http.StatusOK, Response{Status: "Ok", Error: "Products not found"})
 			return
 		}
 		c.JSON(http.StatusOK, Response{Status: "OK", Products: products})
@@ -40,7 +60,7 @@ type ResponseSave struct {
 	Data   string `json:"data,omitempty"`
 }
 
-// TODO: функция парсер ошибок валидатора для отправки обратно в клиент
+// TODO: make функция парсер ошибок валидатора для отправки обратно в клиент
 func SaveProduct(log *slog.Logger, prod domain.ProdInter) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var req RequestSave
