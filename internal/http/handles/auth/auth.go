@@ -27,7 +27,7 @@ type Response struct {
 
 type Auth interface {
 	SaveUser(email string, password string) (int64, error)
-	FindUser(email string) (int64, string, error)
+	FindUser(email string) (int64, string, string, error)
 }
 
 func Register(log *slog.Logger, auth Auth) gin.HandlerFunc {
@@ -70,7 +70,7 @@ func Login(log *slog.Logger, auth Auth) gin.HandlerFunc {
 			c.JSON(http.StatusBadRequest, Response{Status: "Error", Error: "bad request"})
 			return
 		}
-		id, hash, err := auth.FindUser(req.Email)
+		id, hash, role, err := auth.FindUser(req.Email)
 		if err != nil {
 			log.Error(err.Error())
 			c.JSON(http.StatusInternalServerError, Response{Status: "Error", Error: "Falid find user"})
@@ -82,7 +82,8 @@ func Login(log *slog.Logger, auth Auth) gin.HandlerFunc {
 			c.JSON(http.StatusUnauthorized, Response{Status: "Error", Error: "invalid password"})
 			return
 		}
-		token, err := utils.MakeJWT(id, "user")
+
+		token, err := utils.MakeJWT(id, role)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, Response{Status: "Error", Error: "Falid make token, go to login"})
 			return

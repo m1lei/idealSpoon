@@ -30,11 +30,14 @@ func main() {
 	r.POST("/register", auth.Register(log, storage))
 	r.POST("/login", auth.Login(log, storage))
 	r.GET("/products", products.GetProducts(log, storage))
-	r.POST("/products", products.SaveProduct(log, storage))
 
 	api := r.Group("/", middleware.AuthMiddleware(log))
 	api.GET("/me", me.MeHandler(log, storage))
 	api.GET("/admin", middleware.RequireRole("admin"))
+
+	admin := r.Group("/admin", middleware.RequireRole("admin"), middleware.AuthMiddleware(log))
+	admin.POST("/products", products.SaveProduct(log, storage))
+
 	r.Run()
 }
 

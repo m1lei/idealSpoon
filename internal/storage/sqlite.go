@@ -44,20 +44,21 @@ func (s *Storage) SaveUser(email string, password string) (int64, error) {
 	return id, nil
 }
 
-func (s *Storage) FindUser(email string) (int64, string, error) {
-	stmt, err := s.db.Prepare("SELECT id, password_hash FROM users WHERE email = ?")
+func (s *Storage) FindUser(email string) (int64, string, string, error) {
+	stmt, err := s.db.Prepare("SELECT id, password_hash, role FROM users WHERE email = ?")
 	if err != nil {
-		return 0, "", err
+		return 0, "", "", err
 	}
 
 	var userID int64
 	var hash string
-	err = stmt.QueryRow(email).Scan(&userID, &hash)
+	var role string
+	err = stmt.QueryRow(email).Scan(&userID, &hash, &role)
 	if err != nil {
-		return 0, "", err
+		return 0, "", "", err
 	}
 
-	return userID, hash, nil
+	return userID, hash, role, nil
 }
 
 func (s *Storage) FindUserById(id int64) (string, string, error) {
