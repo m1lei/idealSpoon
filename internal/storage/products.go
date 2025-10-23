@@ -55,3 +55,17 @@ func (s *Storage) SaveProduct(p domain.ProductSave) error {
 	}
 	return nil
 }
+func (s *Storage) GetProductByID(ctx context.Context, id int64) (domain.ProductDb, error) {
+	stmt, err := s.db.PrepareContext(ctx, `SELECT id, artikul, name, description, price, stock, is_active, created_at FROM products WHERE id=?`)
+	if err != nil {
+		return domain.ProductDb{}, err
+	}
+	rows := stmt.QueryRowContext(ctx, id)
+	var p domain.ProductDb
+	err = rows.Scan(&p.Id, &p.Articul, &p.Name, &p.Description, &p.Price, &p.Stock, &p.IsActive, &p.CreatedAt)
+	if err != nil {
+		return domain.ProductDb{}, err
+	}
+
+	return p, nil
+}

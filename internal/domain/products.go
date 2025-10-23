@@ -37,4 +37,5 @@ type ProductQuery struct {
 type ProdInter interface {
 	GetProductsAll(ctx context.Context, f ProductQuery) ([]ProductDb, error)
 	SaveProduct(p ProductSave) error
+	GetProductByID(ctx context.Context, id int64) (ProductDb, error)
 }

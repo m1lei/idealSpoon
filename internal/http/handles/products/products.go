@@ -2,8 +2,11 @@ package products
 
 import (
 	"amazon/internal/domain"
+	"database/sql"
+	"errors"
 	"log/slog"
 	"net/http"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 )
@@ -85,5 +88,38 @@ func SaveProduct(log *slog.Logger, prod domain.ProdInter) gin.HandlerFunc {
 		}
 		log.Info("Products saved")
 		c.JSON(http.StatusCreated, ResponseSave{Status: "OK", Data: "Product saved"})
+	}
+}
+
+type ResponseById struct {
+	Status string `json:"status"`
+	Error  string `json:"error,omitempty"`
+}
+
+func GetProductById(log *slog.Logger, prod domain.ProdInter) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		idStr := c.Param("id")
+
+		userId, err := strconv.ParseInt(idStr, 10, 64)
+		if err != nil {
+			log.Error(err.Error())
+			c.JSON(http.StatusBadRequest, ResponseSave{Status: "error", Error: "bad id products/ Products NOT Found"})
+			return
+		}
+		var p domain.ProductDb
+
+		p, err = prod.GetProductByID(c, userId)
+
+		if err != nil {
+			if errors.Is(err, sql.ErrNoRows) {
+				c.JSON(http.StatusNotFound, ResponseById{Status: "error", Error: "Product not found"})
+				return
+			}
+			c.JSON(http.StatusInternalServerError, ResponseById{Status: "error", Error: "Server Error"})
+			return
+		}
+		log.Debug("Product found", p)
+		c.JSON(http.StatusOK, gin.H{"Status": "OK", "Product": p})
+		return
 	}
 }
