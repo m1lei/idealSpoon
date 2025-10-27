@@ -17,7 +17,10 @@ func New(storagePath string) (*Storage, error) {
 	if err != nil {
 		return nil, err
 	}
-	content, _ := os.ReadFile("migration/002_product.sql")
+	content, err := os.ReadFile("internal/storage/migration/002_product.sql")
+	if err != nil {
+		return nil, err
+	}
 	_, err = db.Exec(string(content))
 	if err != nil {
 		return nil, err

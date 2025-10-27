@@ -37,6 +37,9 @@ func main() {
 	api.GET("/me", me.MeHandler(log, storage))
 	api.GET("/admin", middleware.RequireRole("admin"))
 	api.POST("/cart", cart.AddToCart(log, storage))
+	api.DELETE("/cart", cart.RemoveCart(log, storage))
+	api.GET("/cart", cart.GetCart(log, storage))
+	api.PUT("/cart", cart.PutCart(log, storage))
 
 	admin := r.Group("/admin", middleware.RequireRole("admin"), middleware.AuthMiddleware(log))
 	admin.POST("/products", products.SaveProduct(log, storage))

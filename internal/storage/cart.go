@@ -47,7 +47,7 @@ func (s *Storage) RemoveByProductId(ctx context.Context, productId int64) error 
 
 // Получить полностью корзину
 func (s *Storage) GetCart(ctx context.Context, userId int64) ([]domain.CartItem, error) {
-	stmt, err := s.db.PrepareContext(ctx, `SELECT id, user_id, products_id, quantity, added_at FROM cart_items WHERE user_id = ?`)
+	stmt, err := s.db.PrepareContext(ctx, `SELECT id, user_id, product_id, quantity, added_at FROM cart_items WHERE user_id = ?`)
 	if err != nil {
 		return nil, err
 	}
@@ -65,7 +65,7 @@ func (s *Storage) GetCart(ctx context.Context, userId int64) ([]domain.CartItem,
 		err = rows.Scan(
 			&cartItem.Id,
 			&cartItem.UserId,
-			cartItem.ProductId,
+			&cartItem.ProductId,
 			&cartItem.Quantity,
 			&cartItem.AddedAt)
 		if err != nil {

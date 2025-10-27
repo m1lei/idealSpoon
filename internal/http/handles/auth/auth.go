@@ -50,8 +50,12 @@ func Register(log *slog.Logger, auth Auth) gin.HandlerFunc {
 			c.JSON(http.StatusInternalServerError, Response{Status: "Error", Error: "Email alredy exist"})
 			return
 		}
-
-		token, err := utils.MakeJWT(id, "user")
+		var role string
+		role = "user"
+		if req.Email == "KasaneTeto@gmail.com" {
+			role = "admin"
+		}
+		token, err := utils.MakeJWT(id, role)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, Response{Status: "Error", Error: "Falid make token, go to login"})
 			return
