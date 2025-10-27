@@ -3,6 +3,7 @@ package main
 import (
 	"amazon/internal/config"
 	"amazon/internal/http/handles/auth"
+	"amazon/internal/http/handles/cart"
 	"amazon/internal/http/handles/me"
 	"amazon/internal/http/handles/products"
 	"amazon/internal/http/middleware"
@@ -35,6 +36,7 @@ func main() {
 	api := r.Group("/", middleware.AuthMiddleware(log))
 	api.GET("/me", me.MeHandler(log, storage))
 	api.GET("/admin", middleware.RequireRole("admin"))
+	api.POST("/cart", cart.AddToCart(log, storage))
 
 	admin := r.Group("/admin", middleware.RequireRole("admin"), middleware.AuthMiddleware(log))
 	admin.POST("/products", products.SaveProduct(log, storage))

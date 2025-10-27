@@ -18,3 +18,14 @@ CREATE TABLE IF NOT EXISTS users (
                                      role TEXT NOT NULL DEFAULT 'user',
                                      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS cart_items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    products_id INTEGER NOT NULL,
+    quantity INTEGER NOT NULL CHECK ( quantity>0 ),
+    added_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (products_id) REFERENCES products(id),
+    UNIQUE (user_id, products_id)
+)

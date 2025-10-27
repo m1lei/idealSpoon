@@ -27,7 +27,7 @@ type ProductSave struct {
 	Stock       int64
 }
 
-// структура для тела query запроса
+// тела query запроса
 type ProductQuery struct {
 	Name     string `form:"name"`
 	MinPrice int64  `form:"min_price"`
