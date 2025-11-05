@@ -4,6 +4,7 @@ import (
 	"amazon/internal/config"
 	"amazon/internal/http/handles/auth"
 	"amazon/internal/http/handles/cart"
+	"amazon/internal/http/handles/checkout"
 	"amazon/internal/http/handles/me"
 	"amazon/internal/http/handles/products"
 	"amazon/internal/http/middleware"
@@ -36,10 +37,12 @@ func main() {
 	api := r.Group("/", middleware.AuthMiddleware(log))
 	api.GET("/me", me.MeHandler(log, storage))
 	api.GET("/admin", middleware.RequireRole("admin"))
-	api.POST("/cart", cart.AddToCart(log, storage))
-	api.DELETE("/cart", cart.RemoveCart(log, storage))
-	api.GET("/cart", cart.GetCart(log, storage))
-	api.PUT("/cart", cart.PutCart(log, storage))
+	api.POST("/cart", cart.AddToCart(log, storage))        //добавить в корзину
+	api.DELETE("/cart", cart.RemoveCart(log, storage))     //удалить корзину
+	api.GET("/cart", cart.GetCart(log, storage))           //получить корзину
+	api.PUT("/cart", cart.PutCart(log, storage))           //редактировать корзину
+	api.POST("/cartdelet", cart.RemoveById(log, storage))  //удалить из корзины по productsId
+	api.POST("/checkout", checkout.Checkout(log, storage)) //оформить заказ
 
 	admin := r.Group("/admin", middleware.RequireRole("admin"), middleware.AuthMiddleware(log))
 	admin.POST("/products", products.SaveProduct(log, storage))

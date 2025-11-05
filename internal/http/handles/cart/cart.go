@@ -129,3 +129,29 @@ func PutCart(log *slog.Logger, inter domain.CartInter) gin.HandlerFunc {
 		return
 	}
 }
+
+type RequestDelete struct {
+	ProductId int64 `json:"productId" binding:"required"`
+}
+type ResponseRemoveById struct {
+	Status string `json:"status"`
+	Error  string `json:"error,omitempty"`
+}
+
+func RemoveById(log *slog.Logger, inter domain.CartInter) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		id, exist := lib.ParsIdFromContext(c)
+		if exist != "" {
+			c.JSON(http.StatusNotFound, ResponseRemoveById{Status: "Error", Error: exist})
+			return
+		}
+		err := inter.RemoveByProductId(c, id)
+		if err != nil {
+			log.Error("RemoveById", err.Error())
+			c.JSON(http.StatusNotFound, ResponseRemoveById{Status: "error", Error: "server error"})
+			return
+		}
+		c.JSON(http.StatusOK, ResponseRemoveById{Status: "OK"})
+		return
+	}
+}
