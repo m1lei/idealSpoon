@@ -22,6 +22,15 @@ type ProductQuery struct {
 	MaxPrice int64  `form:"max_price"`
 }
 
+// GetProducts godoc
+// @Summary      Получить все товары
+// @Description  Возвращает список всех товаров
+// @Tags         products
+// @Produce      json
+// @Success      200  {array}  domain.ProductDb
+// @Failure      400  {object} Response
+// @Failure      500  {object} Response
+// @Router       /products [get]
 func GetProducts(log *slog.Logger, prod domain.ProdInter) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var filter ProductQuery
@@ -63,6 +72,18 @@ type ResponseSave struct {
 	Data   string `json:"data,omitempty"`
 }
 
+// SaveProduct godoc
+// @Summary      Сохранить товар
+// @Description  Сохраняет товар (доступно только admin)
+// @Tags         admin
+// @Accept       json
+// @Produce      json
+// @Param        input  body      RequestSave  true  "Данные товара"
+// @Success      201    {object}  ResponseSave
+// @Failure      400    {object}  ResponseSave
+// @Failure      500    {object}  ResponseSave
+// @Security     BearerAuth
+// @Router       /admin/products [post]
 // TODO: make функция парсер ошибок валидатора для отправки обратно в клиент
 func SaveProduct(log *slog.Logger, prod domain.ProdInter) gin.HandlerFunc {
 	return func(c *gin.Context) {
@@ -88,14 +109,32 @@ func SaveProduct(log *slog.Logger, prod domain.ProdInter) gin.HandlerFunc {
 		}
 		log.Info("Products saved")
 		c.JSON(http.StatusCreated, ResponseSave{Status: "OK", Data: "Product saved"})
+		return
 	}
 }
 
-type ResponseById struct {
+type ResponseByIdERR struct {
 	Status string `json:"status"`
 	Error  string `json:"error,omitempty"`
 }
 
+type ResponseBuIdData struct {
+	Status   string           `json:"status"`
+	Products domain.ProductDb `json:"products"`
+}
+
+// GetProductById godoc
+// @Summary      Найти товар по его id
+// @Description  возвращает все товары с заданном id
+// @Tags         products
+// @Accept       json
+// @Produce      json
+// @Param        input  path int  true  "Id товара"
+// @Success      200    {object}  ResponseBuIdData
+// @Failure      400    {object}  ResponseByIdERR
+// @Failure      404    {object}  ResponseByIdERR
+// @Failure      500    {object}  ResponseByIdERR
+// @Router       /products/{id} [get]
 func GetProductById(log *slog.Logger, prod domain.ProdInter) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		idStr := c.Param("id")
@@ -103,7 +142,7 @@ func GetProductById(log *slog.Logger, prod domain.ProdInter) gin.HandlerFunc {
 		userId, err := strconv.ParseInt(idStr, 10, 64)
 		if err != nil {
 			log.Error(err.Error())
-			c.JSON(http.StatusBadRequest, ResponseSave{Status: "error", Error: "bad id products/ Products NOT Found"})
+			c.JSON(http.StatusBadRequest, ResponseByIdERR{Status: "error", Error: "bad id products/ Products NOT Found"})
 			return
 		}
 		var p domain.ProductDb
@@ -112,14 +151,14 @@ func GetProductById(log *slog.Logger, prod domain.ProdInter) gin.HandlerFunc {
 
 		if err != nil {
 			if errors.Is(err, sql.ErrNoRows) {
-				c.JSON(http.StatusNotFound, ResponseById{Status: "error", Error: "Product not found"})
+				c.JSON(http.StatusNotFound, ResponseByIdERR{Status: "error", Error: "Product not found"})
 				return
 			}
-			c.JSON(http.StatusInternalServerError, ResponseById{Status: "error", Error: "Server Error"})
+			c.JSON(http.StatusInternalServerError, ResponseByIdERR{Status: "error", Error: "Server Error"})
 			return
 		}
 		log.Debug("Product found", p)
-		c.JSON(http.StatusOK, gin.H{"Status": "OK", "Product": p})
+		c.JSON(http.StatusOK, ResponseBuIdData{Status: "OK", Products: p})
 		return
 	}
 }

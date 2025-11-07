@@ -52,7 +52,7 @@ func Register(log *slog.Logger, auth Auth) gin.HandlerFunc {
 		}
 		var role string
 		role = "user"
-		if req.Email == "KasaneTeto@gmail.com" {
+		if req.Email == "teto@gmail.com" {
 			role = "admin"
 		}
 		token, err := utils.MakeJWT(id, role)

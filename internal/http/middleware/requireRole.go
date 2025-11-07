@@ -19,14 +19,15 @@ func RequireRole(roleUser string) gin.HandlerFunc {
 		var rol string
 		_, rol, err := utils.ParseJWT(tok)
 		if err != nil {
-			c.JSON(http.StatusForbidden, RespErr{Status: "Error", Error: "role not exist"})
+			c.AbortWithStatusJSON(http.StatusForbidden, RespErr{Status: "Error", Error: "role not exist"})
 			return
 		}
 		if rol == roleUser {
 			c.Next()
 			return
 		}
-		c.JSON(http.StatusForbidden, RespErr{Status: "Error", Error: "Forbidden"})
+
+		c.AbortWithStatusJSON(http.StatusForbidden, RespErr{Status: "Error", Error: "Forbidden"})
 		return
 	}
 }

@@ -21,10 +21,15 @@ type ErrResp struct {
 	Error  string `json:"error"`
 }
 
-type RequestMe struct {
-	id int64
-}
-
+// Me godoc
+// @Summary Вернуть информацию о пользователе
+// @Description Возвращет информацию о пользователе
+// @Tags auth
+// @Produce json
+// @Security BearyAuth
+// @Success 200 {object} ResponseMe
+// @Failure 404 {object} ErrResp
+// @Failure 500 {object} ErrResp
 func MeHandler(log *slog.Logger, me Me) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		idVal, exist := c.Get("id")

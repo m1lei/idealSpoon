@@ -19,6 +19,19 @@ type ResponseAdd struct {
 	Error  string `json:"error,omitempty"`
 }
 
+// AddToCart godoc
+// @Summary      Добавить товар в корзину
+// @Description  Добавляет товар в корзину по его ID. Можно редактировать количество.
+// @Tags         cart
+// @Accept       json
+// @Produce      json
+// @Security     BearerAuth
+// @Param        input  body      RequestAdd  true  "Параметры добавления товара в корзину"
+// @Success      200    {object}  ResponseAdd
+// @Failure      400    {object}  ResponseAdd  "Неверный запрос"
+// @Failure      404    {object}  ResponseAdd  "Товар не найден"
+// @Failure      500    {object}  ResponseAdd  "Внутренняя ошибка сервера"
+// @Router       /cart [post]
 func AddToCart(log *slog.Logger, inter domain.CartInter) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var req RequestAdd
@@ -53,11 +66,22 @@ type ResponseRemove struct {
 	Error  string `json:"error,omitempty"`
 }
 
+// RemoveCart godoc
+// @Summary удаляет корзину пользоавтеля
+// @Description очищает коризну пользователя
+// @Tags cart
+// @Produce json
+// @Accept json
+// @Security     BearerAuth
+// @Success 200 {object} ResponseRemove
+// @Failure 404 {object} ResponseRemove
+// @Failure 401 {object} ResponseRemove
+// @Router       /cart [delete]
 func RemoveCart(log *slog.Logger, inter domain.CartInter) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		id, exist := lib.ParsIdFromContext(c)
 		if exist != "" {
-			c.JSON(http.StatusOK, ResponseRemove{Status: "Error", Error: exist})
+			c.JSON(http.StatusUnauthorized, ResponseRemove{Status: "Error", Error: exist})
 			return
 		}
 		err := inter.RemoveCart(c, id)
@@ -71,24 +95,38 @@ func RemoveCart(log *slog.Logger, inter domain.CartInter) gin.HandlerFunc {
 	}
 }
 
+type ResponseGetErr struct {
+	Status string `json:"status"`
+	Error  string `json:"error,omitempty"`
+}
 type ResponseGet struct {
 	Status string            `json:"status"`
-	Error  string            `json:"error,omitempty"`
 	Cart   []domain.CartItem `json:"cart"`
 }
 
+// GetCart godoc
+// @Summary получить корзину
+// @Description получает коризну пользователя
+// @Tags cart
+// @Produce json
+// @Accept json
+// @Security BearyAuth
+// @Success 200 {object} ResponseGet
+// @Failure 404 {object} ResponseGetErr
+// @Failure 401 {object} ResponseGetErr
+// @Router       /cart [get]
 func GetCart(log *slog.Logger, inter domain.CartInter) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		id, exist := lib.ParsIdFromContext(c)
 		if exist != "" {
-			c.JSON(http.StatusOK, ResponseGet{Status: "Error", Error: exist})
+			c.JSON(http.StatusUnauthorized, ResponseGetErr{Status: "Error", Error: exist})
 			return
 		}
 		var cartItems []domain.CartItem
 		cartItems, err := inter.GetCart(c, id)
 		if err != nil {
 			log.Error("GetCart", err.Error())
-			c.JSON(http.StatusNotFound, ResponseGet{Status: "error", Error: "server error"})
+			c.JSON(http.StatusNotFound, ResponseGetErr{Status: "error", Error: "server error"})
 			return
 		}
 		c.JSON(http.StatusOK, ResponseGet{Status: "OK", Cart: cartItems})
@@ -105,6 +143,18 @@ type ResponsePut struct {
 	Error  string `json:"error,omitempty"`
 }
 
+// PutCart godoc
+// @Summary редактировать кол-во товара в корзине
+// @Description по id вписывает новое количество товара в коризну
+// @Tags cart
+// @Produce json
+// @Accept json
+// @Param input body RequestPut true "Параметры редактирование кол-во товара в корзине обезательны"
+// @Security BearyAuth
+// @Success 200 {object} ResponsePut
+// @Failure 401 {object} ResponsePut
+// @Failure 404 {object} ResponsePut
+// @Router       /cart [put]
 func PutCart(log *slog.Logger, inter domain.CartInter) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		id, exist := lib.ParsIdFromContext(c)
@@ -138,6 +188,17 @@ type ResponseRemoveById struct {
 	Error  string `json:"error,omitempty"`
 }
 
+// RemoveById godoc
+// @Summary remove from cart Product by Id
+// @Description по id удаляет товар из коризны
+// @Tags cart
+// @Produce json
+// @Accept json
+// @Param input  body      RequestDelete  true  "Параметр id товара которого нужно удалить"
+// @Security BearyAuth
+// @Success 200 {object} ResponseRemoveById
+// @Failure 404 {object} ResponseRemoveById
+// @Router       /cart/delete [post]
 func RemoveById(log *slog.Logger, inter domain.CartInter) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		id, exist := lib.ParsIdFromContext(c)

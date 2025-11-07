@@ -2,19 +2,28 @@ package main
 
 import (
 	"amazon/internal/config"
-	"amazon/internal/http/handles/auth"
-	"amazon/internal/http/handles/cart"
-	"amazon/internal/http/handles/checkout"
-	"amazon/internal/http/handles/me"
-	"amazon/internal/http/handles/products"
-	"amazon/internal/http/middleware"
+	"amazon/internal/http/router"
 	storage2 "amazon/internal/storage"
 	"log/slog"
 	"os"
 
-	"github.com/gin-gonic/gin"
+	_ "amazon/cmd/server/docs" // важно: импорт для инициализации сгенерированных docs
+
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
+// @title Amazon API
+// @version 1.0
+// @description API сервер для управления товарами и пользователями
+// @host localhost:8080
+// @BasePath /
+// @schemes http
+
+// @securityDefinitions.apikey BearerAuth
+// @in header
+// @name Authorization
+// @description    Введите JWT с префиксом "Bearer " (например, "Bearer eyJhbGciOiJI...").
 func main() {
 
 	cfg := config.MustLoad()
@@ -27,25 +36,8 @@ func main() {
 		os.Exit(1)
 	}
 
-	r := gin.Default()
-
-	r.POST("/register", auth.Register(log, storage))
-	r.POST("/login", auth.Login(log, storage))
-	r.GET("/products", products.GetProducts(log, storage))
-	r.GET("/products/:id", products.GetProductById(log, storage))
-
-	api := r.Group("/", middleware.AuthMiddleware(log))
-	api.GET("/me", me.MeHandler(log, storage))
-	api.GET("/admin", middleware.RequireRole("admin"))
-	api.POST("/cart", cart.AddToCart(log, storage))        //добавить в корзину
-	api.DELETE("/cart", cart.RemoveCart(log, storage))     //удалить корзину
-	api.GET("/cart", cart.GetCart(log, storage))           //получить корзину
-	api.PUT("/cart", cart.PutCart(log, storage))           //редактировать корзину
-	api.POST("/cartdelet", cart.RemoveById(log, storage))  //удалить из корзины по productsId
-	api.POST("/checkout", checkout.Checkout(log, storage)) //оформить заказ
-
-	admin := r.Group("/admin", middleware.RequireRole("admin"), middleware.AuthMiddleware(log))
-	admin.POST("/products", products.SaveProduct(log, storage))
+	r := router.Router(log, storage)
+	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
 	r.Run()
 }

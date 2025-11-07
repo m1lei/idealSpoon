@@ -21,6 +21,17 @@ type ResponseCheckout struct {
 	Order  domain.OrderLine `json:"order"`
 }
 
+// Checkout godoc
+// @Summary      Оформление заказа
+// @Description  Оформление заказа пользоваетля(id пользователя берется из JWT token) на основе его коризны, атомарно, после корзина очищается
+// @Tags         Checkout
+// @Accept       json
+// @Produce      json
+// @Security     BearerAuth
+// @Success      200    {object}  ResponseCheckout
+// @Failure      401    {object}  ResponseError  "неавторизован"
+// @Failure      400    {object}  ResponseError  "ошибка в транкзации"
+// @Router       /Checkout [post]
 func Checkout(log *slog.Logger, inter domain.CheckoutInter) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		id, exists := lib.ParsIdFromContext(c)

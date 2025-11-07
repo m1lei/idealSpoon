@@ -12,6 +12,12 @@ type Storage struct {
 	db *sql.DB
 }
 
+// DB возвращает внутреннее соединение к базе.
+// Используется только в тестах (например, для прямого SQL).
+func (s *Storage) DB() *sql.DB {
+	return s.db
+}
+
 func New(storagePath string) (*Storage, error) {
 	db, err := sql.Open("sqlite3", storagePath)
 	if err != nil {
@@ -30,12 +36,12 @@ func New(storagePath string) (*Storage, error) {
 
 // models users
 func (s *Storage) SaveUser(email string, password string) (int64, error) {
-	stmt, err := s.db.Prepare("INSERT INTO users(email, password_hash) VALUES(?, ?)")
+	stmt, err := s.db.Prepare("INSERT INTO users(email, password_hash, role) VALUES(?, ?, ?)")
 	if err != nil {
 		return 0, err
 	}
 
-	res, err := stmt.Exec(email, password)
+	res, err := stmt.Exec(email, password, "admin")
 	if err != nil {
 		return 0, err
 	}

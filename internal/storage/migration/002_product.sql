@@ -1,4 +1,5 @@
 -- migrations/002_product.sql
+PRAGMA foreign_keys=ON;
 
 CREATE TABLE IF NOT EXISTS products (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,

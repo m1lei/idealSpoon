@@ -1,0 +1,486 @@
+basePath: /
+definitions:
+  cart.RequestAdd:
+    properties:
+      productId:
+        type: integer
+      quantity:
+        minimum: 0
+        type: integer
+    required:
+    - productId
+    - quantity
+    type: object
+  cart.RequestDelete:
+    properties:
+      productId:
+        type: integer
+    required:
+    - productId
+    type: object
+  cart.RequestPut:
+    properties:
+      productId:
+        type: integer
+      quantity:
+        type: integer
+    required:
+    - productId
+    - quantity
+    type: object
+  cart.ResponseAdd:
+    properties:
+      error:
+        type: string
+      status:
+        type: string
+    type: object
+  cart.ResponseGet:
+    properties:
+      cart:
+        items:
+          $ref: '#/definitions/domain.CartItem'
+        type: array
+      status:
+        type: string
+    type: object
+  cart.ResponseGetErr:
+    properties:
+      error:
+        type: string
+      status:
+        type: string
+    type: object
+  cart.ResponsePut:
+    properties:
+      error:
+        type: string
+      status:
+        type: string
+    type: object
+  cart.ResponseRemove:
+    properties:
+      error:
+        type: string
+      status:
+        type: string
+    type: object
+  cart.ResponseRemoveById:
+    properties:
+      error:
+        type: string
+      status:
+        type: string
+    type: object
+  checkout.ResponseCheckout:
+    properties:
+      order:
+        $ref: '#/definitions/domain.OrderLine'
+      status:
+        type: string
+    type: object
+  checkout.ResponseError:
+    properties:
+      error:
+        type: string
+      status:
+        type: string
+    type: object
+  domain.CartItem:
+    properties:
+      addedAt:
+        type: string
+      id:
+        format: int64
+        type: integer
+      productId:
+        format: int64
+        type: integer
+      quantity:
+        format: int64
+        type: integer
+      userId:
+        format: int64
+        type: integer
+    type: object
+  domain.OrderLine:
+    properties:
+      status:
+        type: string
+      totalPrice:
+        format: int64
+        type: integer
+      userId:
+        format: int64
+        type: integer
+    type: object
+  domain.ProductDb:
+    properties:
+      articul:
+        type: string
+      createdAt:
+        type: string
+      description:
+        type: string
+      id:
+        format: int64
+        type: integer
+      isActive:
+        type: boolean
+      name:
+        type: string
+      price:
+        format: int64
+        type: integer
+      stock:
+        format: int64
+        type: integer
+    type: object
+  me.ErrResp:
+    properties:
+      error:
+        type: string
+      status:
+        type: string
+    type: object
+  me.ResponseMe:
+    properties:
+      createdAt:
+        type: string
+      email:
+        type: string
+      id:
+        type: integer
+      role:
+        type: string
+    type: object
+  products.RequestSave:
+    properties:
+      articul:
+        type: string
+      description:
+        maxLength: 400
+        type: string
+      name:
+        maxLength: 200
+        type: string
+      price:
+        minimum: 0
+        type: integer
+      stock:
+        minimum: 0
+        type: integer
+    required:
+    - articul
+    - description
+    - name
+    - price
+    - stock
+    type: object
+  products.Response:
+    properties:
+      error:
+        type: string
+      products:
+        items:
+          $ref: '#/definitions/domain.ProductDb'
+        type: array
+      status:
+        type: string
+    type: object
+  products.ResponseBuIdData:
+    properties:
+      products:
+        $ref: '#/definitions/domain.ProductDb'
+      status:
+        type: string
+    type: object
+  products.ResponseByIdERR:
+    properties:
+      error:
+        type: string
+      status:
+        type: string
+    type: object
+  products.ResponseSave:
+    properties:
+      data:
+        type: string
+      error:
+        type: string
+      status:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: API сервер для управления товарами и пользователями
+  title: Amazon API
+  version: "1.0"
+paths:
+  /Checkout:
+    post:
+      consumes:
+      - application/json
+      description: Оформление заказа пользоваетля(id пользователя берется из JWT token)
+        на основе его коризны, атомарно, после корзина очищается
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/checkout.ResponseCheckout'
+        "400":
+          description: ошибка в транкзации
+          schema:
+            $ref: '#/definitions/checkout.ResponseError'
+        "401":
+          description: неавторизован
+          schema:
+            $ref: '#/definitions/checkout.ResponseError'
+      security:
+      - BearerAuth: []
+      summary: Оформление заказа
+      tags:
+      - Checkout
+  /admin/products:
+    post:
+      consumes:
+      - application/json
+      description: Сохраняет товар (доступно только admin)
+      parameters:
+      - description: Данные товара
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/products.RequestSave'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/products.ResponseSave'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/products.ResponseSave'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/products.ResponseSave'
+      security:
+      - BearerAuth: []
+      summary: Сохранить товар
+      tags:
+      - admin
+  /cart:
+    delete:
+      consumes:
+      - application/json
+      description: очищает коризну пользователя
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/cart.ResponseRemove'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/cart.ResponseRemove'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/cart.ResponseRemove'
+      security:
+      - BearerAuth: []
+      summary: удаляет корзину пользоавтеля
+      tags:
+      - cart
+    get:
+      consumes:
+      - application/json
+      description: получает коризну пользователя
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/cart.ResponseGet'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/cart.ResponseGetErr'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/cart.ResponseGetErr'
+      security:
+      - BearyAuth: []
+      summary: получить корзину
+      tags:
+      - cart
+    post:
+      consumes:
+      - application/json
+      description: Добавляет товар в корзину по его ID. Можно редактировать количество.
+      parameters:
+      - description: Параметры добавления товара в корзину
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/cart.RequestAdd'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/cart.ResponseAdd'
+        "400":
+          description: Неверный запрос
+          schema:
+            $ref: '#/definitions/cart.ResponseAdd'
+        "404":
+          description: Товар не найден
+          schema:
+            $ref: '#/definitions/cart.ResponseAdd'
+        "500":
+          description: Внутренняя ошибка сервера
+          schema:
+            $ref: '#/definitions/cart.ResponseAdd'
+      security:
+      - BearerAuth: []
+      summary: Добавить товар в корзину
+      tags:
+      - cart
+    put:
+      consumes:
+      - application/json
+      description: по id вписывает новое количество товара в коризну
+      parameters:
+      - description: Параметры редактирование кол-во товара в корзине обезательны
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/cart.RequestPut'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/cart.ResponsePut'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/cart.ResponsePut'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/cart.ResponsePut'
+      security:
+      - BearyAuth: []
+      summary: редактировать кол-во товара в корзине
+      tags:
+      - cart
+  /cart/delete:
+    post:
+      consumes:
+      - application/json
+      description: по id удаляет товар из коризны
+      parameters:
+      - description: Параметр id товара которого нужно удалить
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/cart.RequestDelete'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/cart.ResponseRemoveById'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/cart.ResponseRemoveById'
+      security:
+      - BearyAuth: []
+      summary: remove from cart Product by Id
+      tags:
+      - cart
+  /products:
+    get:
+      description: Возвращает список всех товаров
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/domain.ProductDb'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/products.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/products.Response'
+      summary: Получить все товары
+      tags:
+      - products
+  /products/{id}:
+    get:
+      consumes:
+      - application/json
+      description: возвращает все товары с заданном id
+      parameters:
+      - description: Id товара
+        in: path
+        name: input
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/products.ResponseBuIdData'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/products.ResponseByIdERR'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/products.ResponseByIdERR'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/products.ResponseByIdERR'
+      summary: Найти товар по его id
+      tags:
+      - products
+schemes:
+- http
+securityDefinitions:
+  BearerAuth:
+    description: Введите JWT с префиксом "Bearer " (например, "Bearer eyJhbGciOiJI...").
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

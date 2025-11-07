@@ -3,7 +3,6 @@ package service
 import (
 	"amazon/internal/domain"
 	"context"
-
 	"log/slog"
 )
 
@@ -16,14 +15,16 @@ func Checkout(log *slog.Logger, ctx context.Context, userId int64, inter domain.
 
 	var cart []domain.CartLine
 	cart, err = inter.GetCartItem(ctx, userId)
+	log.Debug(",", cart)
 	if err != nil {
 		log.Error("service/checkout:20", err.Error())
 		return domain.OrderLine{}, err
 	}
 	var totalOrder int64 //сумма всего заказа
-	items := make([]domain.OrderItems, len(cart))
+	var items []domain.OrderItems
 	for _, c := range cart {
-		linePrice := int64(c.Stock * c.Quantity)
+		linePrice := int64(c.Quantity * c.UnitPrice)
+		log.Debug(",", linePrice)
 		items = append(items, domain.OrderItems{
 			ProductID:  c.ProductID,
 			Quantity:   c.Quantity,
@@ -33,6 +34,7 @@ func Checkout(log *slog.Logger, ctx context.Context, userId int64, inter domain.
 			UnitPrice:  c.UnitPrice,
 			TotalPrice: linePrice,
 		})
+		log.Debug("3213", items)
 		totalOrder += linePrice
 	}
 
@@ -67,6 +69,7 @@ func Checkout(log *slog.Logger, ctx context.Context, userId int64, inter domain.
 	}
 	for i := range items {
 		items[i].OrderID = orderId
+		log.Debug("service", items[i])
 		err = inter.InsertOrderItems(ctx, tx, items[i])
 		if err != nil {
 			log.Error("service/checkout:72", err.Error())
